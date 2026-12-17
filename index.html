@@ -15,7 +15,7 @@
   --mark: #ffe45c; --mark-ink: #17211f; --link: #0b6252;
   --head: "Franklin Gothic Medium", "Arial Narrow", "Malgun Gothic", sans-serif;
   --ui: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --read: Georgia, "Noto Serif", serif;
+  --read: Georgia, "Noto Serif", serif; --size: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #141a19; --ink: #e6ecea; --soft: #9aa8a4; --line: #33403d; --mark: #5d5312; --mark-ink: #fff6c2; --link: #7fd0bd; }
@@ -33,6 +33,23 @@ nav span.off { color: var(--line); }
 .section { color: var(--link); font-size: .9rem; font-weight: 600; margin: 0; }
 h1, h2 { font-family: var(--head); font-weight: 400; text-wrap: balance; margin: 0; }
 
+/* 글자 설정 */
+.tools { display: flex; align-items: center; gap: .5rem; }
+.tools button, .settings button, .words button { font: 600 1rem/1 var(--ui); min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
+.settings button:disabled { opacity: .35; cursor: default; }
+.settings { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.settings[hidden] { display: none; }
+.settings div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.settings span { font-weight: 600; margin-right: .25rem; }
+.settings output { min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.settings button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+/* 옆으로 밀기 */
+html { overflow-x: clip; }
+main { min-height: 80vh; touch-action: pan-y pinch-zoom; }
+main.settle { transition: transform .18s ease-out, opacity .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { main.settle { transition: none; } }
+
 /* 첫 화면 */
 .front { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
 .front li { border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
@@ -41,7 +58,7 @@ h1, h2 { font-family: var(--head); font-weight: 400; text-wrap: balance; margin:
 .front li:first-child h2 { font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.05; }
 .front a { text-decoration: none; }
 .front a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.front p.lead { font: 1.05rem/1.6 var(--read); color: var(--soft); margin: 0; max-width: 42em; }
+.front p.lead { font: calc(1.05rem * var(--size))/1.6 var(--read); color: var(--soft); margin: 0; max-width: 42em; }
 
 
 
@@ -64,29 +81,34 @@ figcaption { font-size: .95rem; line-height: 1.5; color: var(--soft); margin-top
 /* 기사 */
 article { max-width: 40rem; margin: 2.25rem auto 0; }
 article h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: .3rem 0 1.5rem; }
-article p.body { font: 1.25rem/1.75 var(--read); margin: 0 0 1.3em; }
+article p.body { font: calc(1.25rem * var(--size))/1.75 var(--read); margin: 0 0 1.3em; }
 button.word { font: inherit; color: var(--mark-ink); background: linear-gradient(transparent 55%, var(--mark) 55%); border: 0; padding: 0; cursor: pointer; }
 button.word[aria-expanded="true"] { background: var(--mark); }
-.gloss { font: 600 .95rem/1 var(--ui); color: var(--link); margin-left: .35em; }
+.gloss { font: 600 .76em/1 var(--ui); color: var(--link); margin-left: .35em; }
 @media (prefers-color-scheme: dark) { button.word { color: var(--ink); } button.word[aria-expanded="true"] { color: var(--mark-ink); } }
 .words { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
-.words h2 { font-size: 1.3rem; margin-bottom: .5rem; }
-.words dl { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.5rem; margin: 0; }
-.words dt { font: 1.1rem/1.5 var(--read); } .words dd { margin: 0; }
+.words dl { margin-top: 1rem; font-size: calc(1rem * var(--size)); }
+.words dl[hidden] { display: none; }
+.words dl { display: grid; grid-template-columns: max-content 1fr; margin-bottom: 0; gap: .45rem 1.5rem; }
+.words dt { font: 1.1em/1.5 var(--read); } .words dd { margin: 0; }
 .source { border-top: 1px solid var(--line); margin: 2rem 0 0; padding-top: 1rem; font-size: .9rem; color: var(--soft); }
 .source a { color: var(--link); }
 .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
 .next a { color: var(--link); font-weight: 600; padding: .6rem 0; }
 .empty { padding: 3rem 0; }
-@media (max-width: 40rem) { .front, .front li:first-child.pic { grid-template-columns: 1fr; } .front li:first-child.pic { gap: .9rem; } article p.body { font-size: 1.15rem; } }
+@media (max-width: 40rem) { .front, .front li:first-child.pic { grid-template-columns: 1fr; } .front li:first-child.pic { gap: .9rem; } article p.body { font-size: calc(1.15rem * var(--size)); } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="brand" href="#">English NewsBoard</a>
-    <nav id="nav" aria-label="날짜 이동"></nav>
+    <div class="tools">
+      <nav id="nav" aria-label="날짜 이동"></nav>
+      <button type="button" id="textbtn" aria-expanded="false" aria-controls="settings">글자</button>
+    </div>
   </header>
+  <div class="settings" id="settings" hidden></div>
   <main id="main"></main>
 </div>
 <script>const EDITIONS = {}, SEALED = {};</script>
@@ -164,20 +186,106 @@ function markWords(text, left) {
   return [...out, text];
 }
 function drawArticle(day, a) {
-  const pics = a.images || [], left = new Set(a.words), next = day.articles[day.articles.indexOf(a) + 1];
+  const pics = a.images || [], left = new Set(a.words), i = day.articles.indexOf(a);
+  const prev = day.articles[i - 1], next = day.articles[i + 1];
+  const list = el('dl', { id: 'wordlist', hidden: true }, ...a.words.flatMap(w => [el('dt', { lang: 'en' }, w.w), el('dd', {}, w.ko)]));
+  const toggle = el('button', { type: 'button', ariaExpanded: 'false' }, '단어장 열기');
+  toggle.setAttribute('aria-controls', 'wordlist');
+  toggle.onclick = () => {
+    list.hidden = !list.hidden;
+    toggle.ariaExpanded = String(!list.hidden);
+    toggle.textContent = list.hidden ? '단어장 열기' : '단어장 닫기';
+  };
   main.replaceChildren(el('article', {},
     el('p', { className: 'section' }, a.section),
     el('h1', { lang: 'en' }, a.title),
     ...(pics[0] ? [figure(pics[0])] : []),
     ...a.paragraphs.flatMap((p, i) => [el('p', { className: 'body', lang: 'en' }, ...markWords(p, left)),
       ...(i % 2 && pics[(i + 1) / 2] ? [figure(pics[(i + 1) / 2])] : [])]),
-    el('section', { className: 'words' }, el('h2', {}, '단어장'),
-      el('dl', {}, ...a.words.flatMap(w => [el('dt', { lang: 'en' }, w.w), el('dd', {}, w.ko)]))),
+    el('section', { className: 'words' }, toggle, list),
     el('p', { className: 'source' }, '코리아헤럴드 기사를 바탕으로 AI가 쉽게 다시 쓴 글입니다. 원문: ',
       el('a', { href: `https://www.koreaherald.com/article/${a.id}`, target: '_blank', rel: 'noopener', lang: 'en' }, a.originalTitle)),
-    el('div', { className: 'next' }, el('a', { href: '#' + day.date }, '기사 목록'),
+    el('div', { className: 'next' },
+      ...(prev ? [el('a', { href: `#${day.date}/${prev.id}` }, '이전 기사')] : []),
+      el('a', { href: '#' + day.date }, '기사 목록'),
       ...(next ? [el('a', { href: `#${day.date}/${next.id}` }, '다음 기사')] : []))
   ));
+}
+// ---- 좌우로 밀거나 화살표 키로 넘기기: 기사 목록, 1번 기사, ... 마지막 기사 순서 ----
+let around = {};   // { prev, next } 지금 화면의 앞뒤 주소
+function setAround(day, a) {
+  const stops = ['#' + day.date, ...day.articles.map(x => `#${day.date}/${x.id}`)];
+  const i = a ? day.articles.indexOf(a) + 1 : 0;
+  around = { prev: stops[i - 1], next: stops[i + 1] };
+}
+function settle(x, opacity) {
+  main.classList.add('settle');
+  main.style.transform = x ? `translateX(${x}px)` : ''; main.style.opacity = opacity;
+}
+function turn(to, dir) {   // dir: 다음이면 -1, 이전이면 1
+  settle(dir * innerWidth / 3, 0);
+  setTimeout(() => location.replace(to), 160);
+}
+let drag = null;
+main.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  // 화면 양 끝은 아이패드의 뒤로 가기 동작에 남겨 둔다
+  drag = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && getSelection().isCollapsed
+    ? { x: t.clientX, y: t.clientY, dx: 0, on: false } : null;
+}, { passive: true });
+main.addEventListener('touchmove', e => {
+  if (!drag) return;
+  if (e.touches.length > 1) { drag = null; settle(0, ''); return; }
+  const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+  if (!drag.on) {
+    if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }   // 위아래 스크롤
+    if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    drag.on = true; main.classList.remove('settle');
+  }
+  drag.dx = dx;
+  main.style.transform = `translateX(${(dx < 0 ? around.next : around.prev) ? dx : dx / 5}px)`;
+}, { passive: true });
+main.addEventListener('touchend', () => {
+  if (drag && drag.on) {
+    const to = drag.dx < 0 ? around.next : around.prev;
+    if (to && Math.abs(drag.dx) > Math.min(90, innerWidth / 5)) turn(to, Math.sign(drag.dx)); else settle(0, '');
+  }
+  drag = null;
+});
+main.addEventListener('touchcancel', () => { if (drag && drag.on) settle(0, ''); drag = null; });
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.matches('input')) return;
+  const to = e.key === 'ArrowRight' ? around.next : e.key === 'ArrowLeft' ? around.prev : null;
+  if (to) location.replace(to);
+});
+// ---- 글자 크기와 글꼴: 이 기기에 기억한다 ----
+const SIZES = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
+const FONTS = [   // 아이패드와 Windows에 모두 있는 글꼴
+  ['Georgia', 'Georgia, serif'],
+  ['Palatino', 'Palatino, "Palatino Linotype", serif'],
+  ['Helvetica', '"Helvetica Neue", Arial, sans-serif'],
+  ['Verdana', 'Verdana, sans-serif'],
+];
+const look = { size: 1, font: 0 };
+try { Object.assign(look, JSON.parse(localStorage.getItem('newsboard-look'))); } catch {}
+if (!SIZES[look.size]) look.size = 1;
+if (!FONTS[look.font]) look.font = 0;
+{
+  const step = (d, text, label) => { const b = el('button', { type: 'button', ariaLabel: label }, text); b.onclick = () => { look.size += d; apply(); }; return b; };
+  const small = step(-1, '가−', '글자 작게'), big = step(1, '가+', '글자 크게'), now = el('output', {});
+  const fonts = FONTS.map(([name, css], i) => { const b = el('button', { type: 'button', lang: 'en' }, name); b.style.fontFamily = css; b.onclick = () => { look.font = i; apply(); }; return b; });
+  const apply = () => {
+    const root = document.documentElement.style;
+    root.setProperty('--size', SIZES[look.size]); root.setProperty('--read', FONTS[look.font][1]);
+    now.textContent = Math.round(SIZES[look.size] * 100) + '%';
+    small.disabled = look.size === 0; big.disabled = look.size === SIZES.length - 1;
+    fonts.forEach((b, i) => b.ariaPressed = String(i === look.font));
+    try { localStorage.setItem('newsboard-look', JSON.stringify(look)); } catch {}
+  };
+  const panel = document.getElementById('settings'), open = document.getElementById('textbtn');
+  panel.append(el('div', {}, el('span', {}, '크기'), small, now, big), el('div', {}, el('span', {}, '글꼴'), ...fonts));
+  open.onclick = () => { panel.hidden = !panel.hidden; open.ariaExpanded = String(!panel.hidden); };
+  apply();
 }
 async function route() {
   const [d, id] = location.hash.slice(1).split('/');
@@ -187,8 +295,10 @@ async function route() {
   try {
     const day = await loadDay(date), a = day.articles.find(x => x.id === id);
     if (a) drawArticle(day, a); else drawFront(day);
+    setAround(day, a);
     document.title = (a ? a.title : dateLabel(date)) + ' | English NewsBoard';
   } catch { main.replaceChildren(el('p', { className: 'empty' }, '이 날짜의 기사를 불러오지 못했습니다. 새로 고침해 주세요.')); }
+  main.classList.remove('settle'); main.style.transform = main.style.opacity = '';
   scrollTo(0, 0);
 }
 // ---- 잠금: data/index.js 에 LOCK이 있을 때만 쓴다 ----
