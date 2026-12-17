@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NewsBoard">
+<title>English NewsBoard</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff; --ink: #17211f; --soft: #5b6966; --line: #d5dcda;
+  --mark: #ffe45c; --mark-ink: #17211f; --link: #0b6252;
+  --head: "Franklin Gothic Medium", "Arial Narrow", "Malgun Gothic", sans-serif;
+  --ui: "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --read: Georgia, "Noto Serif", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #141a19; --ink: #e6ecea; --soft: #9aa8a4; --line: #33403d; --mark: #5d5312; --mark-ink: #fff6c2; --link: #7fd0bd; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--ui); word-break: keep-all; overflow-wrap: break-word; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; padding: 1.5rem 0 .75rem; border-bottom: 4px solid var(--ink); }
+.brand { font: 1.5rem/1.2 var(--head); text-decoration: none; }
+nav { display: flex; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
+nav a, nav span.off { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; text-decoration: none; font-size: 1.25rem; }
+nav span.off { color: var(--line); }
+.section { color: var(--link); font-size: .9rem; font-weight: 600; margin: 0; }
+h1, h2 { font-family: var(--head); font-weight: 400; text-wrap: balance; margin: 0; }
+
+/* 첫 화면 */
+.front { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+.front li { border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
+.front li:first-child { grid-column: 1 / -1; padding: 2.25rem 0; }
+.front h2 { font-size: 1.6rem; line-height: 1.2; margin: .2rem 0 .5rem; }
+.front li:first-child h2 { font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.05; }
+.front a { text-decoration: none; }
+.front a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.front p.lead { font: 1.05rem/1.6 var(--read); color: var(--soft); margin: 0; max-width: 42em; }
+
+
+
+/* 잠금 화면 (GitHub에 올린 사이트에서만 나온다) */
+.lock { max-width: 24rem; padding: 3rem 0; }
+.lock label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.lock input { width: 100%; font: 1.1rem/1.4 var(--ui); padding: .7rem .8rem; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 0; }
+.lock button { font: 600 1.05rem/1 var(--ui); margin-top: 1rem; min-height: 2.9rem; padding: 0 1.5rem; color: var(--paper); background: var(--ink); border: 0; cursor: pointer; }
+.lock button:disabled { opacity: .6; }
+.lock p { margin: .9rem 0 0; min-height: 1.6em; }
+/* 사진 */
+figure { margin: 0 0 1.75rem; }
+figure img { display: block; max-width: 100%; max-height: 34rem; height: auto; background: var(--line); }
+figcaption { font-size: .95rem; line-height: 1.5; color: var(--soft); margin-top: .5rem; max-width: 40rem; }
+.front .thumb { display: block; }
+.front .thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 25%; background: var(--line); margin-bottom: .9rem; }
+.front li:first-child.pic { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: start; }
+.front li:first-child.pic h2 { font-size: clamp(2rem, 4.5vw, 2.9rem); }
+.front li:first-child.pic .thumb img { aspect-ratio: 4 / 3; margin: 0; }
+/* 기사 */
+article { max-width: 40rem; margin: 2.25rem auto 0; }
+article h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: .3rem 0 1.5rem; }
+article p.body { font: 1.25rem/1.75 var(--read); margin: 0 0 1.3em; }
+button.word { font: inherit; color: var(--mark-ink); background: linear-gradient(transparent 55%, var(--mark) 55%); border: 0; padding: 0; cursor: pointer; }
+button.word[aria-expanded="true"] { background: var(--mark); }
+.gloss { font: 600 .95rem/1 var(--ui); color: var(--link); margin-left: .35em; }
+@media (prefers-color-scheme: dark) { button.word { color: var(--ink); } button.word[aria-expanded="true"] { color: var(--mark-ink); } }
+.words { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.25rem; }
+.words h2 { font-size: 1.3rem; margin-bottom: .5rem; }
+.words dl { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.5rem; margin: 0; }
+.words dt { font: 1.1rem/1.5 var(--read); } .words dd { margin: 0; }
+.source { border-top: 1px solid var(--line); margin: 2rem 0 0; padding-top: 1rem; font-size: .9rem; color: var(--soft); }
+.source a { color: var(--link); }
+.next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.next a { color: var(--link); font-weight: 600; padding: .6rem 0; }
+.empty { padding: 3rem 0; }
+@media (max-width: 40rem) { .front, .front li:first-child.pic { grid-template-columns: 1fr; } .front li:first-child.pic { gap: .9rem; } article p.body { font-size: 1.15rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#">English NewsBoard</a>
+    <nav id="nav" aria-label="날짜 이동"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+<script>const EDITIONS = {}, SEALED = {};</script>
+<script src="data/index.js"></script>
+<script>
+const days = typeof DATES === 'undefined' ? [] : DATES;   // 최신 날짜가 앞
+const main = document.getElementById('main'), nav = document.getElementById('nav');
+
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function loadDay(date) {
+  if (EDITIONS[date]) return Promise.resolve(EDITIONS[date]);
+  return new Promise((ok, fail) => {
+    const s = el('script', { src: `data/${date}.js` });
+    s.onload = () => ok(lock ? unseal(date).then(d => EDITIONS[date] = d) : EDITIONS[date]); s.onerror = fail;
+    document.head.append(s);
+  });
+}
+function dateLabel(date) {
+  return new Date(date + 'T00:00').toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+}
+function drawNav(date) {
+  const i = days.indexOf(date);
+  const arrow = (d, sign, label) => d
+    ? el('a', { href: '#' + d, ariaLabel: label }, sign)
+    : el('span', { className: 'off', ariaHidden: 'true' }, sign);
+  nav.replaceChildren(arrow(days[i + 1], '←', '이전 날짜'), el('span', {}, dateLabel(date)), arrow(days[i - 1], '→', '다음 날짜'));
+}
+// 사진은 코리아헤럴드 서버에서 바로 불러온다. 불러오지 못하면 자리를 비우지 않고 없앤다.
+function photo(p, alt, onfail) {
+  const img = el('img', { alt, referrerPolicy: 'no-referrer' });
+  img.onerror = onfail; img.src = p.url;
+  return img;
+}
+function drawFront(day) {
+  main.replaceChildren(el('ul', { className: 'front' }, ...day.articles.map((a, i) => {
+    const href = `#${day.date}/${a.id}`, p = a.images && a.images[0];
+    const li = el('li', {}, el('div', {},
+      el('p', { className: 'section' }, a.section),
+      el('h2', { lang: 'en' }, el('a', { href }, a.title)),
+      el('p', { className: 'lead', lang: 'en' }, a.paragraphs[0].split(/(?<=[.?!])\s+(?=[A-Z"])/).slice(0, i ? 1 : 2).join(' '))));
+    if (p) {
+      const link = el('a', { className: 'thumb', href, tabIndex: -1, ariaHidden: 'true' });
+      link.append(photo(p, '', () => { link.remove(); li.className = ''; }));
+      li.className = 'pic'; li.prepend(link);
+    }
+    return li;
+  })));
+}
+function figure(p) {
+  const f = el('figure', {});
+  f.append(photo(p, p.caption, () => f.remove()), el('figcaption', { lang: 'en' }, `${p.caption} (${p.credit})`));
+  return f;
+}
+// 단어장에 있는 단어는 처음 나올 때 한 번만 형광펜으로 표시
+function markWords(text, left) {
+  const out = [];
+  while (text) {
+    let hit = null;
+    for (const w of left) {
+      const m = new RegExp('\\b' + w.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').exec(text);
+      if (m && (!hit || m.index < hit.at)) hit = { at: m.index, w };
+    }
+    if (!hit) break;
+    left.delete(hit.w);
+    const gloss = el('span', { className: 'gloss', lang: 'ko', hidden: true }, hit.w.ko);
+    const b = el('button', { className: 'word', type: 'button', ariaExpanded: 'false' }, hit.w.w);
+    b.onclick = () => { gloss.hidden = !gloss.hidden; b.ariaExpanded = String(!gloss.hidden); };
+    out.push(text.slice(0, hit.at), b, gloss);
+    text = text.slice(hit.at + hit.w.w.length);
+  }
+  return [...out, text];
+}
+function drawArticle(day, a) {
+  const pics = a.images || [], left = new Set(a.words), next = day.articles[day.articles.indexOf(a) + 1];
+  main.replaceChildren(el('article', {},
+    el('p', { className: 'section' }, a.section),
+    el('h1', { lang: 'en' }, a.title),
+    ...(pics[0] ? [figure(pics[0])] : []),
+    ...a.paragraphs.flatMap((p, i) => [el('p', { className: 'body', lang: 'en' }, ...markWords(p, left)),
+      ...(i % 2 && pics[(i + 1) / 2] ? [figure(pics[(i + 1) / 2])] : [])]),
+    el('section', { className: 'words' }, el('h2', {}, '단어장'),
+      el('dl', {}, ...a.words.flatMap(w => [el('dt', { lang: 'en' }, w.w), el('dd', {}, w.ko)]))),
+    el('p', { className: 'source' }, '코리아헤럴드 기사를 바탕으로 AI가 쉽게 다시 쓴 글입니다. 원문: ',
+      el('a', { href: `https://www.koreaherald.com/article/${a.id}`, target: '_blank', rel: 'noopener', lang: 'en' }, a.originalTitle)),
+    el('div', { className: 'next' }, el('a', { href: '#' + day.date }, '기사 목록'),
+      ...(next ? [el('a', { href: `#${day.date}/${next.id}` }, '다음 기사')] : []))
+  ));
+}
+async function route() {
+  const [d, id] = location.hash.slice(1).split('/');
+  const date = days.includes(d) ? d : days[0];
+  if (!date) { main.replaceChildren(el('p', { className: 'empty' }, '아직 기사가 없습니다.')); return; }
+  drawNav(date);
+  try {
+    const day = await loadDay(date), a = day.articles.find(x => x.id === id);
+    if (a) drawArticle(day, a); else drawFront(day);
+    document.title = (a ? a.title : dateLabel(date)) + ' | English NewsBoard';
+  } catch { main.replaceChildren(el('p', { className: 'empty' }, '이 날짜의 기사를 불러오지 못했습니다. 새로 고침해 주세요.')); }
+  scrollTo(0, 0);
+}
+// ---- 잠금: data/index.js 에 LOCK이 있을 때만 쓴다 ----
+const lock = typeof LOCK === 'undefined' ? null : LOCK, KEY = 'newsboard-key';
+let keys = null;
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), utf8 = s => new TextEncoder().encode(s);
+async function useKey(raw) {
+  const mac = await crypto.subtle.importKey('raw', raw.slice(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('HMAC', mac, bytes(lock.check), utf8('check'))) return false;
+  keys = { mac, enc: await crypto.subtle.importKey('raw', raw.slice(0, 32), 'AES-CBC', false, ['decrypt']) };
+  return true;
+}
+async function unseal(date) {
+  const s = SEALED[date];
+  if (!await crypto.subtle.verify('HMAC', keys.mac, bytes(s.mac), utf8(`data.${date}.${s.iv}.${s.ct}`))) throw new Error('mac');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: bytes(s.iv) }, keys.enc, bytes(s.ct))));
+}
+function askPassword() {
+  const input = el('input', { id: 'pw', type: 'password', autocomplete: 'current-password', required: true });
+  const button = el('button', { type: 'submit' }, '열기'), note = el('p', { role: 'status' });
+  const form = el('form', { className: 'lock' }, el('label', { htmlFor: 'pw' }, '비밀번호'), input, button, note);
+  form.onsubmit = async e => {
+    e.preventDefault(); button.disabled = true; note.textContent = '확인하고 있습니다.';
+    const base = await crypto.subtle.importKey('raw', utf8(input.value.normalize()), 'PBKDF2', false, ['deriveBits']);
+    const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(lock.salt), iterations: lock.iterations }, base, 512));
+    if (await useKey(raw)) {
+      try { localStorage.setItem(KEY, btoa(String.fromCharCode(...raw))); } catch {}
+      start();
+    } else { button.disabled = false; note.textContent = '비밀번호가 맞지 않습니다. 다시 입력해 주세요.'; input.select(); }
+  };
+  main.replaceChildren(form); input.focus();
+}
+async function start() {
+  if (lock && !keys) {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
+    if (!saved || !await useKey(bytes(saved))) return askPassword();
+  }
+  addEventListener('hashchange', route);
+  route();
+}
+// 아이패드가 어제 화면을 그대로 다시 보여 주면 새로 불러온다
+const openedOn = new Date().toDateString();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && new Date().toDateString() !== openedOn) location.replace(location.pathname);
+});
+start();
+</script>
+</body>
+</html>
