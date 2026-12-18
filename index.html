@@ -25,7 +25,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 va
 .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
-header { padding: 1rem 0; border-bottom: 4px solid var(--ink); }
+header { position: sticky; top: 0; z-index: 10; background: var(--paper); padding: calc(1rem + env(safe-area-inset-top)) 0 1rem; border-bottom: 4px solid var(--ink); }
+header .settings, header .calendar { max-height: calc(100vh - 9rem); overflow-y: auto; }
 .bar { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "left brand right"; align-items: center; gap: .75rem; }
 .group { grid-area: left; justify-self: start; display: flex; gap: .5rem; }
 .brand { grid-area: brand; font: clamp(1.2rem, 3.6vw, 1.75rem)/1.15 var(--head); text-decoration: none; text-align: center; }
@@ -49,7 +50,7 @@ nav button { font-size: 1.05rem; border-color: transparent; padding: 0 .4rem; }
 }
 
 /* 달력 */
-.calendar { max-width: 22rem; margin: 0 0 0 auto; padding: 1rem 0; }
+.calendar { max-width: 22rem; margin: 0 0 0 auto; padding: 1rem 0 0; }
 .calendar[hidden] { display: none; }
 .calendar .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; font-weight: 600; font-size: 1.1rem; }
 .calendar .month button { min-width: 2.75rem; min-height: 2.75rem; font: 600 1.2rem/1 var(--ui); color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
@@ -67,7 +68,7 @@ h1, h2 { font-family: var(--head); font-weight: 400; text-wrap: balance; margin:
 
 .settings button, .words button { font: 600 1rem/1 var(--ui); min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
 .settings button:disabled { opacity: .35; cursor: default; }
-.settings { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.settings { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1rem 0 0; }
 .settings[hidden] { display: none; }
 .settings div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .settings span { font-weight: 600; margin-right: .25rem; }
@@ -140,9 +141,9 @@ button.word[aria-expanded="true"] { background: var(--mark); }
       <a class="brand" href="#">English NewsBoard</a>
       <nav id="nav" aria-label="날짜 이동"></nav>
     </div>
+    <div class="settings" id="settings" hidden></div>
+    <div class="calendar" id="calendar" hidden></div>
   </header>
-  <div class="calendar" id="calendar" hidden></div>
-  <div class="settings" id="settings" hidden></div>
   <main id="main"></main>
 </div>
 <script>const EDITIONS = {}, SEALED = {};</script>
