@@ -25,17 +25,38 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 va
 .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; padding: 1.5rem 0 .75rem; border-bottom: 4px solid var(--ink); }
-.brand { font: 1.5rem/1.2 var(--head); text-decoration: none; }
-nav { display: flex; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
-nav a, nav span.off { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; text-decoration: none; font-size: 1.25rem; }
-nav span.off { color: var(--line); }
+header { padding: 1rem 0 .75rem; border-bottom: 4px solid var(--ink); }
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
+.brand { font: clamp(1.2rem, 4.2vw, 1.75rem)/1.15 var(--head); text-decoration: none; text-align: center; }
+.bar > :first-child { justify-self: start; } .bar > :last-child { justify-self: end; }
+.iconbtn, nav button, nav .step { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .8rem; font: 600 1rem/1 var(--ui); color: var(--ink); background: none; border: 2px solid var(--line); text-decoration: none; cursor: pointer; }
+.iconbtn svg, nav svg { width: 1.25rem; height: 1.25rem; flex: none; }
+#textbtn { font: 700 1.3rem/1 Georgia, serif; }
+.iconbtn[aria-expanded="true"], nav button[aria-expanded="true"] { border-color: var(--ink); }
+nav { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .9rem; font-variant-numeric: tabular-nums; }
+nav .step { border-color: var(--ink); }
+nav .step.off { color: var(--line); border-color: var(--line); cursor: default; }
+nav button { font-size: 1.05rem; border-color: transparent; padding: 0 .6rem; }
+@media (max-width: 30rem) { .iconbtn span.label, nav .step span { display: none; } }
+
+/* 달력 */
+.calendar { max-width: 22rem; margin: 0 auto; padding: 1rem 0; }
+.calendar[hidden] { display: none; }
+.calendar .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; font-weight: 600; font-size: 1.1rem; }
+.calendar .month button { min-width: 2.75rem; min-height: 2.75rem; font: 600 1.2rem/1 var(--ui); color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
+.calendar .month button:disabled { opacity: .3; cursor: default; }
+.calendar table { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.calendar th { font-size: .85rem; font-weight: 600; color: var(--soft); padding: .3rem 0; }
+.calendar td { padding: 2px; color: var(--line); height: 2.9rem; }
+.calendar td a { display: grid; place-items: center; height: 2.75rem; font-weight: 700; color: var(--ink); text-decoration: none; background: linear-gradient(transparent 62%, var(--mark) 62%); }
+.calendar td a[aria-current="date"] { background: var(--ink); color: var(--paper); }
+.calendar p { margin: .6rem 0 0; font-size: .9rem; color: var(--soft); }
 .section { color: var(--link); font-size: .9rem; font-weight: 600; margin: 0; }
 h1, h2 { font-family: var(--head); font-weight: 400; text-wrap: balance; margin: 0; }
 
 /* 글자 설정 */
-.tools { display: flex; align-items: center; gap: .5rem; }
-.tools button, .settings button, .words button { font: 600 1rem/1 var(--ui); min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
+
+.settings button, .words button { font: 600 1rem/1 var(--ui); min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem; color: var(--ink); background: none; border: 2px solid var(--line); cursor: pointer; }
 .settings button:disabled { opacity: .35; cursor: default; }
 .settings { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .settings[hidden] { display: none; }
@@ -102,12 +123,14 @@ button.word[aria-expanded="true"] { background: var(--mark); }
 <body>
 <div class="wrap">
   <header>
-    <a class="brand" href="#">English NewsBoard</a>
-    <div class="tools">
-      <nav id="nav" aria-label="날짜 이동"></nav>
-      <button type="button" id="textbtn" aria-expanded="false" aria-controls="settings">글자</button>
+    <div class="bar">
+      <a class="iconbtn" id="listbtn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="label">목록</span></a>
+      <a class="brand" href="#">English NewsBoard</a>
+      <button type="button" class="iconbtn" id="textbtn" aria-label="글자 설정" aria-expanded="false" aria-controls="settings">Aa</button>
     </div>
+    <nav id="nav" aria-label="날짜 이동"></nav>
   </header>
+  <div class="calendar" id="calendar" hidden></div>
   <div class="settings" id="settings" hidden></div>
   <main id="main"></main>
 </div>
@@ -116,6 +139,7 @@ button.word[aria-expanded="true"] { background: var(--mark); }
 <script>
 const days = typeof DATES === 'undefined' ? [] : DATES;   // 최신 날짜가 앞
 const main = document.getElementById('main'), nav = document.getElementById('nav');
+const settingsPanel = document.getElementById('settings');
 
 function el(tag, props, ...kids) {
   const e = Object.assign(document.createElement(tag), props);
@@ -133,13 +157,56 @@ function loadDay(date) {
 function dateLabel(date) {
   return new Date(date + 'T00:00').toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 }
+const ICON = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function drawNav(date) {
   const i = days.indexOf(date);
-  const arrow = (d, sign, label) => d
-    ? el('a', { href: '#' + d, ariaLabel: label }, sign)
-    : el('span', { className: 'off', ariaHidden: 'true' }, sign);
-  nav.replaceChildren(arrow(days[i + 1], '←', '이전 날짜'), el('span', {}, dateLabel(date)), arrow(days[i - 1], '→', '다음 날짜'));
+  const step = (d, label, icon, text, after) => {
+    const e = el(d ? 'a' : 'span', { className: d ? 'step' : 'step off' });
+    if (d) { e.href = '#' + d; e.ariaLabel = label; } else e.ariaHidden = 'true';
+    e.innerHTML = after ? `<span>${text}</span>${ICON(icon)}` : `${ICON(icon)}<span>${text}</span>`;
+    return e;
+  };
+  const pick = el('button', { type: 'button', ariaExpanded: String(!calendar.hidden), ariaLabel: dateLabel(date) + ', 달력 열기' });
+  pick.setAttribute('aria-controls', 'calendar');
+  pick.innerHTML = `${ICON('M4 6h16v14H4zM4 10h16M8 3v4M16 3v4')}<span></span>`;
+  pick.lastChild.textContent = dateLabel(date);
+  pick.onclick = () => { if (calendar.hidden) openCalendar(date); else closePanels(); };
+  nav.replaceChildren(step(days[i + 1], '이전 날짜', 'M15 5l-7 7 7 7', '이전'), pick, step(days[i - 1], '다음 날짜', 'M9 5l7 7-7 7', '다음', true));
 }
+// ---- 달력: 기사가 있는 날만 누를 수 있다 ----
+const calendar = document.getElementById('calendar');
+let shown = null;   // 달력에 보이는 달 'YYYY-MM'
+function openCalendar(date) {
+  shown = date.slice(0, 7); drawCalendar(date);
+  closePanels(); calendar.hidden = false;
+  nav.querySelector('button').ariaExpanded = 'true';
+}
+function drawCalendar(date) {
+  const [y, m] = shown.split('-').map(Number), have = new Set(days);
+  const months = [...new Set(days.map(d => d.slice(0, 7)))].sort();
+  const go = dir => { const t = new Date(y, m - 1 + dir, 1); shown = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`; drawCalendar(date); };
+  const back = el('button', { type: 'button', ariaLabel: '이전 달', disabled: shown <= months[0] }, '‹');
+  const fwd = el('button', { type: 'button', ariaLabel: '다음 달', disabled: shown >= months[months.length - 1] }, '›');
+  back.onclick = () => go(-1); fwd.onclick = () => go(1);
+  const cells = [], first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+  for (let k = 0; k < first; k++) cells.push(el('td'));
+  for (let d = 1; d <= last; d++) {
+    const key = `${shown}-${String(d).padStart(2, '0')}`;
+    cells.push(el('td', {}, have.has(key) ? Object.assign(el('a', { href: '#' + key, ariaLabel: dateLabel(key) }, String(d)), key === date ? { ariaCurrent: 'date' } : {}) : String(d)));
+  }
+  const rows = [];
+  for (let k = 0; k < cells.length; k += 7) rows.push(el('tr', {}, ...cells.slice(k, k + 7)));
+  calendar.replaceChildren(
+    el('div', { className: 'month' }, back, el('span', { ariaLive: 'polite' }, `${y}년 ${m}월`), fwd),
+    el('table', {}, el('thead', {}, el('tr', {}, ...'일월화수목금토'.split('').map(w => el('th', { scope: 'col' }, w)))), el('tbody', {}, ...rows)),
+    el('p', {}, '노란 밑줄이 있는 날에 기사가 있습니다.'));
+}
+function closePanels() {
+  calendar.hidden = true; settingsPanel.hidden = true;
+  document.getElementById('textbtn').ariaExpanded = 'false';
+  const b = nav.querySelector('button'); if (b) b.ariaExpanded = 'false';
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') closePanels(); });
 // 사진은 코리아헤럴드 서버에서 바로 불러온다. 불러오지 못하면 자리를 비우지 않고 없앤다.
 function photo(p, alt, onfail) {
   const img = el('img', { alt, referrerPolicy: 'no-referrer' });
@@ -254,7 +321,7 @@ main.addEventListener('touchend', () => {
 });
 main.addEventListener('touchcancel', () => { if (drag && drag.on) settle(0, ''); drag = null; });
 addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.matches('input')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.target.closest && e.target.closest('input'))) return;
   const to = e.key === 'ArrowRight' ? around.next : e.key === 'ArrowLeft' ? around.prev : null;
   if (to) location.replace(to);
 });
@@ -282,16 +349,17 @@ if (!FONTS[look.font]) look.font = 0;
     fonts.forEach((b, i) => b.ariaPressed = String(i === look.font));
     try { localStorage.setItem('newsboard-look', JSON.stringify(look)); } catch {}
   };
-  const panel = document.getElementById('settings'), open = document.getElementById('textbtn');
+  const panel = settingsPanel, open = document.getElementById('textbtn');
   panel.append(el('div', {}, el('span', {}, '크기'), small, now, big), el('div', {}, el('span', {}, '글꼴'), ...fonts));
-  open.onclick = () => { panel.hidden = !panel.hidden; open.ariaExpanded = String(!panel.hidden); };
+  open.onclick = () => { const was = panel.hidden; closePanels(); panel.hidden = !was; open.ariaExpanded = String(was); };
   apply();
 }
 async function route() {
   const [d, id] = location.hash.slice(1).split('/');
   const date = days.includes(d) ? d : days[0];
   if (!date) { main.replaceChildren(el('p', { className: 'empty' }, '아직 기사가 없습니다.')); return; }
-  drawNav(date);
+  closePanels(); drawNav(date);
+  document.getElementById('listbtn').href = '#' + date;
   try {
     const day = await loadDay(date), a = day.articles.find(x => x.id === id);
     if (a) drawArticle(day, a); else drawFront(day);
