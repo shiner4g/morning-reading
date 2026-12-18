@@ -293,11 +293,18 @@ function drawArticle(day, a) {
       ...(next ? [el('a', { href: `#${day.date}/${next.id}` }, '다음 기사')] : []))
   ));
 }
-// ---- 좌우로 밀거나 화살표 키로 넘기기: 기사 목록, 1번 기사, ... 마지막 기사 순서 ----
+// ---- 좌우로 밀거나 화살표 키로 넘기기 ----
 let around = {};   // { prev, next } 지금 화면의 앞뒤 주소
+// 목록 화면: 왼쪽으로 밀면 다음(최근) 날짜, 오른쪽으로 밀면 이전 날짜. ‹ › 버튼과 같은 방향이다.
+// 기사 화면: 왼쪽으로 밀면 다음 기사, 오른쪽으로 밀면 이전 기사(첫 기사에서는 목록).
 function setAround(day, a) {
+  if (!a) {
+    const i = days.indexOf(day.date), at = d => d && '#' + d;
+    around = { prev: at(days[i + 1]), next: at(days[i - 1]) };
+    return;
+  }
   const stops = ['#' + day.date, ...day.articles.map(x => `#${day.date}/${x.id}`)];
-  const i = a ? day.articles.indexOf(a) + 1 : 0;
+  const i = day.articles.indexOf(a) + 1;
   around = { prev: stops[i - 1], next: stops[i + 1] };
 }
 function settle(x, opacity) {
