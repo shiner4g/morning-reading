@@ -321,12 +321,14 @@ addEventListener('resize', updateTitle);
 brand.addEventListener('click', e => { if (header.classList.contains('titled')) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 // ---- 좌우로 밀거나 화살표 키로 넘기기 ----
 let around = {};   // { prev, next } 지금 화면의 앞뒤 주소
-// 목록 화면: 왼쪽으로 밀면 다음(최근) 날짜, 오른쪽으로 밀면 이전 날짜. ‹ › 버튼과 같은 방향이다.
+// 목록 화면: 왼쪽으로 밀면 다음(최근) 날짜(가장 최근 날짜에서는 첫 기사), 오른쪽으로 밀면 이전 날짜.
 // 기사 화면: 왼쪽으로 밀면 다음 기사, 오른쪽으로 밀면 이전 기사(첫 기사에서는 목록).
 function setAround(day, a) {
   if (!a) {
     const i = days.indexOf(day.date), at = d => d && '#' + d;
-    around = { prev: at(days[i + 1]), next: at(days[i - 1]) };
+    // 가장 최근 날짜에서는 왼쪽으로 밀면 그날의 첫 기사가 열린다
+    const first = day.articles[0] && `#${day.date}/${day.articles[0].id}`;
+    around = { prev: at(days[i + 1]), next: i > 0 ? at(days[i - 1]) : first };
     return;
   }
   const stops = ['#' + day.date, ...day.articles.map(x => `#${day.date}/${x.id}`)];
