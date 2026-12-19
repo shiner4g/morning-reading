@@ -30,7 +30,7 @@ header .settings, header .calendar { max-height: calc(100vh - 9rem); overflow-y:
 .bar { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "left brand right"; align-items: center; gap: .5rem; }
 .group { grid-area: left; justify-self: start; display: flex; gap: .15rem; margin-left: -.5rem; }
 .brand { grid-area: brand; min-width: 0; max-width: min(34rem, 56vw); font: 700 clamp(1.3rem, 3.6vw, 1.75rem)/1.15 Georgia, "Noto Serif", serif; text-decoration: none; text-align: center; }
-/* 기사 제목의 첫 줄이 고정된 머리 부분 뒤로 절반 가려지면 사이트 이름 대신 기사 제목이 서서히 나타난다 */
+/* 기사 제목의 첫 줄이 고정된 머리 부분 뒤로 가려지기 시작하면 사이트 이름 대신 기사 제목이 서서히 나타난다 */
 .brand { display: grid; align-items: center; justify-items: center; }
 .brand > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .6s ease, visibility .6s; }
 .brand .now { font: 400 clamp(1.05rem, 2.6vw, 1.35rem)/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; visibility: hidden; }
@@ -297,7 +297,7 @@ function drawArticle(day, a) {
       ...(next ? [el('a', { href: `#${day.date}/${next.id}` }, '다음 기사')] : []))
   ));
 }
-// ---- 기사 제목의 첫 줄이 머리 부분 뒤로 절반 가려지면 머리 부분에 기사 제목을 보여 준다 ----
+// ---- 기사 제목의 첫 줄이 머리 부분 뒤로 가려지기 시작하면 머리 부분에 기사 제목을 보여 준다 ----
 const header = document.querySelector('header'), brand = header.querySelector('.brand'), brandNow = brand.querySelector('.now');
 let titleTick = false;
 function updateTitle() {
@@ -307,7 +307,7 @@ function updateTitle() {
   if (!h1) brandNow.textContent = '';   // 목록 화면에서는 비워 두어 머리 부분 폭을 넓히지 않는다
   if (h1) {
     const r = h1.getBoundingClientRect(), covered = header.getBoundingClientRect().bottom - r.top;
-    show = covered >= parseFloat(getComputedStyle(h1).lineHeight) / 2;   // 첫 줄의 절반
+    show = covered > 0;   // 첫 줄이 가려지기 시작하면
     if (show && brandNow.textContent !== h1.textContent) brandNow.textContent = h1.textContent;
   }
   if (header.classList.contains('titled') !== show) {
