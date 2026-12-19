@@ -29,7 +29,12 @@ header { position: sticky; top: 0; z-index: 10; background: var(--paper); paddin
 header .settings, header .calendar { max-height: calc(100vh - 9rem); overflow-y: auto; }
 .bar { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: "left brand right"; align-items: center; gap: .5rem; }
 .group { grid-area: left; justify-self: start; display: flex; gap: .15rem; margin-left: -.5rem; }
-.brand { grid-area: brand; font: 700 clamp(1.3rem, 3.6vw, 1.75rem)/1.15 Georgia, "Noto Serif", serif; text-decoration: none; text-align: center; }
+.brand { grid-area: brand; min-width: 0; max-width: min(34rem, 56vw); font: 700 clamp(1.3rem, 3.6vw, 1.75rem)/1.15 Georgia, "Noto Serif", serif; text-decoration: none; text-align: center; }
+/* 기사 제목이 고정된 머리 부분 뒤로 2/3 넘게 가려지면 사이트 이름 대신 기사 제목을 보여 준다 */
+.brand .now { display: none; font: 400 clamp(1.05rem, 2.6vw, 1.35rem)/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.titled .brand .name { display: none; }
+header.titled .brand .now { display: block; }
+@media (max-width: 40rem) { .brand { max-width: none; } }
 /* 테두리 없는 버튼. 누르기 쉽게 눌리는 영역은 2.5rem을 유지한다 */
 .iconbtn, nav button, nav .step { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 2.5rem; min-height: 2.5rem; padding: 0 .3rem; font: 600 1rem/1 var(--ui); color: var(--ink); background: none; border: 0; border-radius: 6px; text-decoration: none; cursor: pointer; }
 .iconbtn svg, nav svg { width: 1.4rem; height: 1.4rem; flex: none; }
@@ -80,7 +85,7 @@ main.settle { transition: transform .18s ease-out, opacity .18s ease-out; }
 /* 첫 화면 */
 .front { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
 .front li { border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
-.front li:first-child { grid-column: 1 / -1; padding: 2.25rem 0; }
+.front li:first-child { grid-column: 1 / -1; padding: 1.5rem 0 2.25rem; }
 .front h2 { font-size: 1.6rem; line-height: 1.2; margin: .2rem 0 .5rem; }
 .front li:first-child h2 { font-size: clamp(2.1rem, 6vw, 3.6rem); line-height: 1.05; }
 .front a { text-decoration: none; }
@@ -106,7 +111,7 @@ figcaption { font-size: .95rem; line-height: 1.5; color: var(--soft); margin-top
 .front li:first-child.pic h2 { font-size: clamp(2rem, 4.5vw, 2.9rem); }
 .front li:first-child.pic .thumb img { aspect-ratio: 4 / 3; margin: 0; }
 /* 기사 */
-article { max-width: 40rem; margin: 2.25rem auto 0; }
+article { max-width: 40rem; margin: 1.5rem auto 0; }
 article h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; margin: .3rem 0 1.5rem; }
 article p.body { font: calc(1.25rem * var(--size))/1.75 var(--read); margin: 0 0 1.3em; }
 button.word { font: inherit; color: var(--mark-ink); background: linear-gradient(transparent 55%, var(--mark) 55%); border: 0; padding: 0; cursor: pointer; }
@@ -134,7 +139,7 @@ button.word[aria-expanded="true"] { background: var(--mark); }
         <a class="iconbtn" id="listbtn" href="#" aria-label="기사 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
         <button type="button" class="iconbtn" id="textbtn" aria-label="글자 설정" aria-expanded="false" aria-controls="settings">Aa</button>
       </div>
-      <a class="brand" href="#">English NewsBoard</a>
+      <a class="brand" href="#"><span class="name">English NewsBoard</span><span class="now" lang="en"></span></a>
       <nav id="nav" aria-label="날짜 이동"></nav>
     </div>
     <div class="settings" id="settings" hidden></div>
@@ -290,6 +295,24 @@ function drawArticle(day, a) {
       ...(next ? [el('a', { href: `#${day.date}/${next.id}` }, '다음 기사')] : []))
   ));
 }
+// ---- 기사 제목이 머리 부분 뒤로 2/3 넘게 가려지면 머리 부분에 기사 제목을 보여 준다 ----
+const header = document.querySelector('header'), brand = header.querySelector('.brand'), brandNow = brand.querySelector('.now');
+let titleTick = false;
+function updateTitle() {
+  titleTick = false;
+  const h1 = main.querySelector('article h1');
+  let show = false;
+  if (h1) {
+    const r = h1.getBoundingClientRect(), covered = header.getBoundingClientRect().bottom - r.top;
+    show = covered >= r.height * 2 / 3;
+    if (show && brandNow.textContent !== h1.textContent) brandNow.textContent = h1.textContent;
+  }
+  header.classList.toggle('titled', show);
+}
+addEventListener('scroll', () => { if (!titleTick) { titleTick = true; requestAnimationFrame(updateTitle); } }, { passive: true });
+addEventListener('resize', updateTitle);
+// 기사 제목이 보이는 동안 제목을 누르면 기사 맨 위로 올라간다
+brand.addEventListener('click', e => { if (header.classList.contains('titled')) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 // ---- 좌우로 밀거나 화살표 키로 넘기기 ----
 let around = {};   // { prev, next } 지금 화면의 앞뒤 주소
 // 목록 화면: 왼쪽으로 밀면 다음(최근) 날짜, 오른쪽으로 밀면 이전 날짜. ‹ › 버튼과 같은 방향이다.
@@ -389,6 +412,7 @@ async function route() {
   } catch { main.replaceChildren(el('p', { className: 'empty' }, '이 날짜의 기사를 불러오지 못했습니다. 새로 고침해 주세요.')); }
   main.classList.remove('settle'); main.style.transform = main.style.opacity = '';
   scrollTo(0, 0);
+  updateTitle();
 }
 // ---- 잠금: data/index.js 에 LOCK이 있을 때만 쓴다 ----
 const lock = typeof LOCK === 'undefined' ? null : LOCK, KEY = 'newsboard-key';
