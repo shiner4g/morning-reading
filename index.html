@@ -31,9 +31,9 @@ header .settings, header .calendar { max-height: calc(100vh - 9rem); overflow-y:
 .group { grid-area: left; justify-self: start; display: flex; gap: .15rem; margin-left: -.5rem; }
 .brand { grid-area: brand; min-width: 0; max-width: min(34rem, 56vw); font: 700 clamp(1.3rem, 3.6vw, 1.75rem)/1.15 Georgia, "Noto Serif", serif; text-decoration: none; text-align: center; }
 /* 기사 제목의 첫 줄이 고정된 머리 부분 뒤로 가려지기 시작하면 사이트 이름 대신 기사 제목이 서서히 나타난다 */
-.brand { display: grid; align-items: center; justify-items: center; }
+.brand { display: grid; align-items: center; justify-items: center; height: 1.15em; }
 .brand > span { grid-area: 1 / 1; max-width: 100%; transition: opacity .6s ease, visibility .6s; }
-.brand .now { font: 400 clamp(1.05rem, 2.6vw, 1.35rem)/1.2 var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; visibility: hidden; }
+.brand .now { font: 400 1.15rem/1.1 var(--head); text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; opacity: 0; visibility: hidden; }
 header.titled .brand .name { opacity: 0; visibility: hidden; }
 header.titled .brand .now { opacity: 1; visibility: visible; }
 @media (max-width: 40rem) { .brand { max-width: none; } }
@@ -300,6 +300,14 @@ function drawArticle(day, a) {
 // ---- 기사 제목의 첫 줄이 머리 부분 뒤로 가려지기 시작하면 머리 부분에 기사 제목을 보여 준다 ----
 const header = document.querySelector('header'), brand = header.querySelector('.brand'), brandNow = brand.querySelector('.now');
 let titleTick = false;
+// 긴 제목은 두 줄 안에 다 들어갈 때까지 글자를 조금씩 줄인다
+function fitTitle() {
+  if (!brandNow.textContent) return;
+  let s = matchMedia('(max-width: 40rem)').matches ? 1.05 : 1.2;
+  const fits = () => brandNow.scrollHeight <= parseFloat(getComputedStyle(brandNow).lineHeight) * 2 + 1;
+  brandNow.style.fontSize = s + 'rem';
+  while (s > 0.8 && !fits()) { s = Math.round((s - 0.05) * 100) / 100; brandNow.style.fontSize = s + 'rem'; }
+}
 function updateTitle() {
   titleTick = false;
   const h1 = main.querySelector('article h1');
@@ -308,7 +316,7 @@ function updateTitle() {
   if (h1) {
     const r = h1.getBoundingClientRect(), covered = header.getBoundingClientRect().bottom - r.top;
     show = covered > 0;   // 첫 줄이 가려지기 시작하면
-    if (show && brandNow.textContent !== h1.textContent) brandNow.textContent = h1.textContent;
+    if (show && brandNow.textContent !== h1.textContent) { brandNow.textContent = h1.textContent; fitTitle(); }
   }
   if (header.classList.contains('titled') !== show) {
     header.classList.toggle('titled', show);
@@ -316,7 +324,7 @@ function updateTitle() {
   }
 }
 addEventListener('scroll', () => { if (!titleTick) { titleTick = true; requestAnimationFrame(updateTitle); } }, { passive: true });
-addEventListener('resize', updateTitle);
+addEventListener('resize', () => { fitTitle(); updateTitle(); });
 // 기사 제목이 보이는 동안 제목을 누르면 기사 맨 위로 올라간다
 brand.addEventListener('click', e => { if (header.classList.contains('titled')) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 // ---- 좌우로 밀거나 화살표 키로 넘기기 ----
